@@ -1,0 +1,41 @@
+#
+# Configuration for the SIOVChannelStatusProvider tests:
+#  * SIOVChannelStatusProvider_test reads the geometry and provider configuration
+#  * SIOVChannelStatusServiceTest runs it as an art job
+#
+
+#include "geometry_lartpcdetector.fcl"
+#include "database_standard.fcl"
+
+process_name: testSIOVChannelStatus
+
+services: {
+  message: {
+    destinations: {
+      LogStandardOut: { type: "cout" threshold: "INFO" }
+    }
+  }
+  @table::lartpcdetector_geometry_services
+  ChannelStatusService: @local::standard_siov_channelstatus_service
+} # services
+
+source: {
+  module_type: EmptyEvent
+  maxEvents:   1
+} # source
+
+physics: {
+
+  analyzers: {
+    channelstatustest: {
+      module_type: "SimpleChannelStatusTest"
+
+      # with the default data source every channel is good
+      TestGoodChannels: [ 0, 5, 100 ]
+
+    } # channelstatustest
+  } # analyzers
+
+  ana:       [ channelstatustest ]
+  end_paths: [ ana ]
+} # physics
