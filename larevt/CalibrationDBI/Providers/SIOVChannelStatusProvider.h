@@ -18,6 +18,9 @@
 #include "larevt/CalibrationDBI/Interface/ChannelStatusProvider.h"
 #include "larevt/CalibrationDBI/Providers/DatabaseRetrievalAlg.h"
 
+// LArSoft forward declarations
+#include "larcorealg/Geometry/fwd.h" // geo::WireReadoutGeom
+
 // Utility libraries
 namespace fhicl {
   class ParameterSet;
@@ -38,7 +41,13 @@ namespace lariov {
 
   public:
     /// Constructor
-    SIOVChannelStatusProvider(fhicl::ParameterSet const& pset);
+    /// @param pset the provider configuration (see class documentation)
+    /// @param wireReadoutGeom wire-readout geometry, as returned by
+    ///        `geo::WireReadout::Get()`; may be null only if the global
+    ///        channel queries (GoodChannels()/BadChannels()/NoisyChannels())
+    ///        are never called. The pointee must outlive this object.
+    SIOVChannelStatusProvider(fhicl::ParameterSet const& pset,
+                              geo::WireReadoutGeom const* wireReadoutGeom);
 
     ///Default destructor
     virtual ~SIOVChannelStatusProvider() = default;
@@ -129,6 +138,8 @@ namespace lariov {
     mutable Snapshot<ChannelStatus> fData; // Lazily updated once per IOV.
     Snapshot<ChannelStatus> fNewNoisy;     // Updated once per event.
     ChannelStatus fDefault;
+    /// Wire-readout geometry, injected at construction; not owned.
+    geo::WireReadoutGeom const* fWireReadoutGeom;
 
     ChannelSet_t GetChannelsWithStatus(chStatus status) const;
 

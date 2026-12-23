@@ -1,9 +1,11 @@
 #include "art/Framework/Principal/Event.h"
 #include "art/Framework/Services/Registry/ActivityRegistry.h"
 #include "art/Framework/Services/Registry/ServiceDefinitionMacros.h"
+#include "art/Framework/Services/Registry/ServiceHandle.h"
 #include "art/Persistency/Provenance/ScheduleContext.h"
 #include "fhiclcpp/ParameterSet.h"
 #include "larcore/CoreUtils/EnsureOnlyOneSchedule.h"
+#include "larcore/Geometry/WireReadout.h"
 #include "larevt/CalibrationDBI/Interface/ChannelStatusService.h"
 #include "larevt/CalibrationDBI/Providers/SIOVChannelStatusProvider.h"
 
@@ -40,7 +42,8 @@ namespace lariov {
 
   SIOVChannelStatusService::SIOVChannelStatusService(fhicl::ParameterSet const& pset,
                                                      art::ActivityRegistry& reg)
-    : fProvider(pset.get<fhicl::ParameterSet>("ChannelStatusProvider"))
+    : fProvider(pset.get<fhicl::ParameterSet>("ChannelStatusProvider"),
+                &art::ServiceHandle<geo::WireReadout const>()->Get())
   {
 
     //register callback to update local database cache before each event is processed

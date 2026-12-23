@@ -3,7 +3,9 @@ include(lar::CalibrationDBIServiceBuilders)
 cet_build_plugin(SIOVChannelStatusService lar::ChannelStatusService
   LIBRARIES PRIVATE
   larevt::CalibrationDBI_Providers
+  larcore::WireReadout
   art::Framework_Principal
+  art::Framework_Services_Registry
 )
 
 cet_build_plugin(SIOVDetPedestalService lar::DetPedestalService

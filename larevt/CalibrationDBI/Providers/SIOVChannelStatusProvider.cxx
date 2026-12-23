@@ -10,9 +10,8 @@
 #include "SIOVChannelStatusProvider.h"
 
 // LArSoft libraries
-#include "art/Framework/Services/Registry/ServiceHandle.h"
 #include "fhiclcpp/ParameterSet.h"
-#include "larcore/Geometry/WireReadout.h"
+#include "larcorealg/Geometry/WireReadoutGeom.h"
 #include "larevt/CalibrationDBI/IOVData/IOVDataConstants.h"
 #include "larevt/CalibrationDBI/Providers/DBFolder.h"
 #include "messagefacility/MessageLogger/MessageLogger.h"
@@ -23,11 +22,14 @@
 namespace lariov {
 
   //----------------------------------------------------------------------------
-  SIOVChannelStatusProvider::SIOVChannelStatusProvider(fhicl::ParameterSet const& pset)
+  SIOVChannelStatusProvider::SIOVChannelStatusProvider(
+    fhicl::ParameterSet const& pset,
+    geo::WireReadoutGeom const* wireReadoutGeom)
     : DatabaseRetrievalAlg(pset.get<fhicl::ParameterSet>("DatabaseRetrievalAlg"))
     , fEventTimeStamp(0)
     , fCurrentTimeStamp(0)
     , fDefault(0)
+    , fWireReadoutGeom(wireReadoutGeom)
   {
 
     bool UseDB = pset.get<bool>("UseDB", false);
@@ -160,7 +162,12 @@ namespace lariov {
   {
     ChannelSet_t retSet;
     retSet.clear();
-    DBChannelID_t maxChannel = art::ServiceHandle<geo::WireReadout const>()->Get().Nchannels() - 1;
+    if (!fWireReadoutGeom) {
+      throw cet::exception("SIOVChannelStatusProvider")
+        << "Global channel queries require a wire-readout geometry, but none was "
+        << "provided at construction.";
+    }
+    DBChannelID_t maxChannel = fWireReadoutGeom->Nchannels() - 1;
     if (fDataSource == DataSource::Default) {
       if (fDefault.Status() == status) {
         std::vector<DBChannelID_t> chs;
